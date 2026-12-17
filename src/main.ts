@@ -12,17 +12,23 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const params = new URLSearchParams(location.search)
 const compactLayout = matchMedia('(max-width: 980px)')
 const estimators = [...document.querySelectorAll<HTMLDetailsElement>('.calculator')]
-for (const estimator of estimators) estimator.open = !compactLayout.matches
-compactLayout.addEventListener('change', () => {
-  for (const estimator of estimators) estimator.open = !compactLayout.matches
+function syncEstimatorLayout() {
+  for (const estimator of estimators) {
+    estimator.open = !compactLayout.matches
+    const workbench = estimator.parentElement!
+    // Keep keyboard and reading order aligned with the responsive layout.
+    if (compactLayout.matches) workbench.prepend(estimator)
+    else workbench.append(estimator)
+  }
   openSharedEstimate()
-})
+}
+compactLayout.addEventListener('change', syncEstimatorLayout)
 function openSharedEstimate() {
   const target = document.getElementById(location.hash.slice(1))
   const estimator = target?.closest<HTMLDetailsElement>('.calculator')
   if (estimator) estimator.open = true
 }
-openSharedEstimate()
+syncEstimatorLayout()
 window.addEventListener('hashchange', openSharedEstimate)
 const models = [...new Set(gpuRates.map(rate => rate.gpu))].sort()
 const providers = [...new Set(gpuRates.map(rate => rate.provider))].sort()
