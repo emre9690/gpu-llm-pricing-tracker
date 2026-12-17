@@ -12,6 +12,10 @@ test('all pricing rows identify their source and update date', () => {
       assert.equal(new URL(row.source_url).protocol, 'https:')
       assert.match(row.last_updated, /^\d{4}-\d{2}-\d{2}$/)
       assert.ok('gpu' in row ? row.usd > 0 && row.bundle >= 1 : row.input > 0 && row.output > 0)
+      if ('model' in row) {
+        assert.ok(row.context_window > 0 && row.max_output > 0 && row.max_output <= row.context_window, row.id)
+        assert.equal(new URL(row.limits_source_url ?? row.source_url).protocol, 'https:')
+      }
     }
   }
   assert.match(gpuRows(gpu), /Approximately/)
@@ -58,13 +62,23 @@ test('DeepSeek estimates exclude workloads beyond the published context or outpu
   assert.deepEqual(llmLimit(rates[0], 1000, 384001), { label: 'maximum output', tokens: 384000 })
 })
 
-test('query inputs handle blank or invalid values and constrain numeric limits', () => {
+test('query inputs default only when omitted and reject invalid values without clamping', () => {
   assert.equal(readWorkload('requests', null), 10000)
-  assert.equal(readWorkload('requests', 'Infinity'), 10000)
+  assert.equal(readWorkload('requests', ''), null)
+  assert.equal(readWorkload('requests', 'Infinity'), null)
   assert.equal(readWorkload('hours', '7.25'), 7.25)
-  assert.equal(readWorkload('hours', '90'), 24)
-  assert.equal(readWorkload('count', '-2'), 1)
+  assert.equal(readWorkload('hours', '90'), null)
+  assert.equal(readWorkload('hours', '7.10'), null)
+  assert.equal(readWorkload('count', '-2'), null)
   assert.equal(readWorkload('days', '0'), 0)
+  assert.match(workloadInput('hours', 'Hours / day', '90'), /value=""/)
+})
+
+test('zero-cost ties are ranked by the requested token mix or equal input and output when empty', () => {
+  const rates = [{ id: 'expensive', input: 10, output: 10 }, { id: 'cheap-input', input: 1, output: 8 }, { id: 'cheap-output', input: 2, output: 1 }]
+  const ids = (requests, input, output) => llmQuotes(rates, requests, input, output).map(quote => [quote.rate.id, quote.total])
+  assert.deepEqual(ids(0, 10, 0), [['cheap-input', 0], ['cheap-output', 0], ['expensive', 0]])
+  assert.deepEqual(ids(25, 0, 0), [['cheap-output', 0], ['cheap-input', 0], ['expensive', 0]])
 })
 
 test('sponsorship inquiries use the configured mailbox and placement-specific subject', () => {

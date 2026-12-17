@@ -21,7 +21,7 @@ export function sponsorshipContact(email: string | undefined, subject: string) {
 
 export function workloadInput(key: keyof typeof workload, label: string, raw: string | null) {
   const { min, max, step } = workload[key]
-  return `<label>${html(label)}<input id="${key}" name="${key}" type="number" inputmode="${step === 1 ? 'numeric' : 'decimal'}" min="${min}" max="${max}" step="${step}" value="${readWorkload(key, raw)}"></label>`
+  return `<label>${html(label)}<input id="${key}" name="${key}" type="number" inputmode="${step === 1 ? 'numeric' : 'decimal'}" min="${min}" max="${max}" step="${step}" value="${readWorkload(key, raw) ?? ''}"></label>`
 }
 
 function source(rate: GpuRate | LlmRate) {

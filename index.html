@@ -55,7 +55,7 @@
               <label>Provider<select id="gpu-provider"><option value="">All providers</option></select></label>
               <label>Hourly price per GPU<select id="gpu-price"><option value="">Any price</option><option value="1">Under $1/hr</option><option value="3">Under $3/hr</option><option value="5">Under $5/hr</option><option value="10">Under $10/hr</option></select></label>
             </div>
-            <p id="gpu-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns ↔</p>
+            <p id="gpu-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns, including pricing sources ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="GPU rates table">
               <table data-table="gpu">
                 <thead><tr><th scope="col"><button data-sort="gpu">GPU</button></th><th scope="col"><button data-sort="provider">Provider / instance</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="usd">$/GPU-hr</button></th><th scope="col">Source</th></tr></thead>
@@ -94,7 +94,7 @@
             <!-- llm-sponsorship-contact -->
           </aside>
           <div class="panel">
-            <p id="llm-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns ↔</p>
+            <p id="llm-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns, including pricing sources ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="LLM rates table">
               <table data-table="llm">
                 <thead><tr><th scope="col"><button data-sort="model">Model</button></th><th scope="col"><button data-sort="provider">Provider</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="input">Input $/M</button></th><th scope="col" class="numeric"><button data-sort="output">Output $/M</button></th><th scope="col">Source</th></tr></thead>

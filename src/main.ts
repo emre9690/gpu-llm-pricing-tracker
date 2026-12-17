@@ -26,6 +26,7 @@ const gpuFilters = [['gpu-filter', gpuFilter], ['gpu-provider', providerFilter],
 for (const [param, filter] of gpuFilters) {
   const selected = params.get(param)
   if (selected && [...filter.options].some(option => option.value === selected)) filter.value = selected
+  else if (selected !== null) updateUrlParams([[param, '']])
 }
 
 function updateUrlParams(values: [string, string][]) {
@@ -34,7 +35,7 @@ function updateUrlParams(values: [string, string][]) {
     if (value) url.searchParams.set(param, value)
     else url.searchParams.delete(param)
   }
-  history.replaceState(null, '', url)
+  if (url.href !== location.href) history.replaceState(null, '', url)
 }
 
 function sortable<T extends object>(
@@ -50,7 +51,8 @@ function sortable<T extends object>(
   if (buttons.some(button => button.dataset.sort === sharedKey)) {
     key = sharedKey as keyof T
     direction = sharedSort?.startsWith('-') ? -1 : 1
-  }
+    if (key === initial && direction === 1) updateUrlParams([[sortParam, '']])
+  } else if (sharedSort !== null) updateUrlParams([[sortParam, '']])
   const redraw = () => {
     for (const button of buttons) {
       const header = button.closest('th')
@@ -143,19 +145,44 @@ const allFields = [...Object.keys(gpuFields), ...Object.keys(llmFields)] as Work
 function addInputs(id: string, fields: Partial<Record<WorkloadKey, string>>) {
   $(id).innerHTML = (Object.entries(fields) as [WorkloadKey, string][])
     .map(([key, label]) => workloadInput(key, label, params.get(key))).join('')
+  for (const key of Object.keys(fields)) {
+    const input = $<HTMLInputElement>(key)
+    input.required = true
+    input.setAttribute('aria-describedby', `${key}-error`)
+    input.insertAdjacentHTML('afterend', `<small class="field-error" id="${key}-error" hidden></small>`)
+  }
 }
 
 addInputs('gpu-inputs', gpuFields)
 addInputs('llm-inputs', llmFields)
 
 const value = (key: WorkloadKey) => readWorkload(key, $<HTMLInputElement>(key).value)
-function syncUrl(hash = location.hash) {
+function syncUrl(hash: string) {
   const url = new URL(location.href)
   url.hash = hash
   url.searchParams.set('gpu', gpuModel.value)
   url.searchParams.set('offer', gpuOffer.value)
-  for (const key of allFields) url.searchParams.set(key, String(value(key)))
+  for (const key of allFields) url.searchParams.set(key, String(value(key) ?? ''))
   return url
+}
+
+function validateFields(fields: WorkloadKey[]) {
+  let valid = true
+  for (const key of fields) {
+    const input = $<HTMLInputElement>(key)
+    const feedback = $(`${key}-error`)
+    const { min, max, step } = workload[key]
+    const message = value(key) !== null ? '' : input.validity.badInput ? 'Enter a number.'
+      : !input.value ? 'Enter a value.'
+      : input.validity.rangeOverflow ? `Maximum: ${number(max)}.`
+      : input.validity.rangeUnderflow ? `Minimum: ${number(min)}.`
+      : step === 1 ? 'Enter a whole number.' : `Use increments of ${step}.`
+    input.setAttribute('aria-invalid', String(Boolean(message)))
+    feedback.textContent = message
+    feedback.hidden = !message
+    if (message) valid = false
+  }
+  return valid
 }
 
 function renderGpu() {
@@ -164,6 +191,11 @@ function renderGpu() {
   const count = value('count')
   const hours = value('hours')
   const days = value('days')
+  if (count === null || hours === null || days === null) {
+    $('gpu-total').textContent = 'Enter valid values to see an estimate.'
+    $('gpu-alts').replaceChildren()
+    return
+  }
   const { billed, total } = gpuQuote(selected, count, hours, days)
   $('gpu-total').innerHTML = `<span>Estimated compute cost</span><strong>${selected.approx ? '≈ ' : ''}${money(total)}</strong>
     <small>${number(billed)} billed GPU${billed === 1 ? '' : 's'} × ${number(hours * days)} hr × ${rateMoney(selected.usd)}/hr${billed > count ? ' · whole instances' : ''}</small>`
@@ -174,40 +206,52 @@ function renderGpu() {
 }
 
 function renderLlm() {
+  const requests = value('requests')
   const input = value('input')
   const output = value('output')
-  const quotes = llmQuotes(llmRates, value('requests'), input, output)
+  if (requests === null || input === null || output === null) {
+    $('llm-total').textContent = 'Enter valid values to see estimates.'
+    return
+  }
+  const quotes = llmQuotes(llmRates, requests, input, output)
   const excluded = llmRates.flatMap(rate => {
     const limit = llmLimit(rate, input, output)
     return limit ? [`<li>${html(rate.model)} (${html(rate.provider)}): exceeds ${number(limit.tokens)}-token ${limit.label}.</li>`] : []
   })
-  $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + (quotes.length
+  const zeroNote = requests === 0 || (!input && !output)
+    ? `<p class="caption">All estimates are $0. Ranked by ${input || output ? 'this token mix' : 'equal input and output tokens'} at list rates.</p>` : ''
+  $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + zeroNote + (quotes.length
     ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
     : '<p class="caption">No listed base rates for this workload.</p>')
     + (excluded.length ? `<details class="caption"><summary>${excluded.length} rates excluded by token limits</summary><ul>${excluded.join('')}</ul></details>` : '')
 }
 
 gpuModel.addEventListener('change', () => fillOffers())
-for (const [form, render] of [['gpu-form', renderGpu], ['llm-form', renderLlm]] as const) {
-  $(form).addEventListener('submit', event => event.preventDefault())
-  const update = (event: Event) => {
-    if (event.type === 'input' && !(event.target instanceof HTMLInputElement)) return
+const shareButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-share]')]
+for (const [kind, fields, render] of [['gpu', gpuFields, renderGpu], ['llm', llmFields, renderLlm]] as const) {
+  const form = $(`${kind}-form`)
+  const share = shareButtons.find(button => button.dataset.share === kind)!
+  const refresh = () => {
+    share.disabled = !validateFields(Object.keys(fields) as WorkloadKey[])
     render()
   }
-  $(form).addEventListener('input', update)
-  $(form).addEventListener('change', event => {
-    if (event.target instanceof HTMLInputElement) {
-      const key = event.target.name as WorkloadKey
-      event.target.value = String(value(key))
-    }
-    update(event)
-    history.replaceState(null, '', syncUrl())
-  })
+  form.addEventListener('submit', event => event.preventDefault())
+  const update = (event: Event) => {
+    if ((event.type === 'input') !== (event.target instanceof HTMLInputElement)) return
+    refresh()
+    const url = syncUrl(`#${kind}-calc-title`)
+    if (url.href !== location.href) history.replaceState(null, '', url)
+  }
+  form.addEventListener('input', update)
+  form.addEventListener('change', update)
+  refresh()
 }
-renderGpu()
-renderLlm()
+if (['gpu', 'offer', ...allFields].some(key => params.has(key))) {
+  const url = syncUrl(location.hash)
+  if (url.href !== location.href) history.replaceState(null, '', url)
+}
 
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+for (const button of shareButtons) {
   const label = button.textContent
   button.addEventListener('click', async () => {
     const url = syncUrl(button.dataset.share === 'gpu' ? '#gpu-calc-title' : '#llm-calc-title')

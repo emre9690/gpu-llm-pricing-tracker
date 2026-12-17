@@ -21,6 +21,7 @@ export interface LlmRate {
   max_base_input?: number
   context_window?: number
   max_output?: number
+  limits_source_url?: string
   last_updated: string
   source_url: string
 }
@@ -35,10 +36,11 @@ export const workload = {
 } as const
 
 export function readWorkload(key: keyof typeof workload, raw: string | null) {
-  const limits = workload[key]
-  if (raw == null || !raw.trim() || !Number.isFinite(Number(raw))) return limits.default
-  const bounded = Math.max(limits.min, Math.min(limits.max, Number(raw)))
-  return Math.round(bounded / limits.step) * limits.step
+  const { min, max, step, default: initial } = workload[key]
+  if (raw == null) return initial
+  if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())) return null
+  const value = Number(raw)
+  return value >= min && value <= max && Number.isInteger((value - min) / step) ? value : null
 }
 
 export function gpuQuote(rate: GpuRate, count: number, hours: number, days: number) {
@@ -62,7 +64,8 @@ export function llmLimit(rate: LlmRate, input: number, output: number) {
 }
 
 export function llmQuotes(rates: LlmRate[], requests: number, input: number, output: number) {
+  const tokenCost = (rate: LlmRate) => input || output ? input * rate.input + output * rate.output : rate.input + rate.output
   return rates.filter(rate => !llmLimit(rate, input, output))
     .map(rate => ({ rate, total: requests * 30 * (input * rate.input + output * rate.output) / 1e6 }))
-    .sort((a, b) => a.total - b.total)
+    .sort((a, b) => a.total - b.total || tokenCost(a.rate) - tokenCost(b.rate) || a.rate.id.localeCompare(b.rate.id))
 }
