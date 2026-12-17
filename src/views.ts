@@ -25,7 +25,7 @@ export function workloadInput(key: keyof typeof workload, label: string, raw: st
 }
 
 function source(rate: GpuRate | LlmRate) {
-  return `<a class="source" href="${html(rate.source_url)}" target="_blank" rel="noopener" aria-label="Pricing source for ${html(rate.provider)}: ${html('gpu' in rate ? rate.gpu : rate.model)}, updated ${html(rate.last_updated)}">Rate sheet<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a><small class="source-date">${html(rate.last_updated)}</small>`
+  return `<a class="source" href="${html(rate.source_url)}" target="_blank" rel="noopener" aria-label="Rate sheet for ${html(rate.provider)}: ${html('gpu' in rate ? rate.gpu : rate.model)}, updated ${html(rate.last_updated)}">Rate sheet<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a><small class="source-date">${html(rate.last_updated)}</small>`
 }
 
 export function gpuRows(rates: GpuRate[]) {
