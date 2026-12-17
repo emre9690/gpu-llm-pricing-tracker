@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import gpuRates from './data/gpu.json' with { type: 'json' }
 import llmRates from './data/llm.json' with { type: 'json' }
-import { gpuRows, llmRows } from './src/views.ts'
+import { gpuRows, llmRows, sponsorshipContact } from './src/views.ts'
 
 export default defineConfig({
   plugins: [{
@@ -15,6 +15,8 @@ export default defineConfig({
         .replace('<!-- gpu-count -->', String(gpuRates.length))
         .replace('<!-- llm-count -->', String(llmRates.length))
         .replace('<!-- snapshot-date -->', `<time datetime="${updated}">${readable}</time>`)
+        .replace('<!-- gpu-sponsorship-contact -->', () => sponsorshipContact(process.env.SPONSORSHIP_EMAIL, 'GPU featured listing'))
+        .replace('<!-- llm-sponsorship-contact -->', () => sponsorshipContact(process.env.SPONSORSHIP_EMAIL, 'API featured listing'))
     },
   }],
 })

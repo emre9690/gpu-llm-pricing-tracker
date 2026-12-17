@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import gpu from '../data/gpu.json' with { type: 'json' }
 import llm from '../data/llm.json' with { type: 'json' }
 import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload } from '../src/pricing.ts'
-import { gpuRows, llmRows } from '../src/views.ts'
+import { gpuRows, llmRows, sponsorshipContact } from '../src/views.ts'
 
 test('all pricing rows identify their source and update date', () => {
   for (const rows of [gpu, llm]) {
@@ -46,4 +46,21 @@ test('query inputs handle blank or invalid values and constrain numeric limits',
   assert.equal(readWorkload('hours', '90'), 24)
   assert.equal(readWorkload('count', '-2'), 1)
   assert.equal(readWorkload('days', '0'), 0)
+})
+
+test('sponsorship inquiries use the configured mailbox and placement-specific subject', () => {
+  for (const subject of ['GPU featured listing', 'API featured listing']) {
+    const link = sponsorshipContact(' vendor+ads@compute-ledger.test ', subject)
+    assert.match(link, /rel="sponsored noopener"/)
+    const target = new URL(link.match(/href="([^"]+)"/)[1])
+    assert.equal(target.protocol, 'mailto:')
+    assert.equal(decodeURIComponent(target.pathname), 'vendor+ads@compute-ledger.test')
+    assert.equal(target.searchParams.get('subject'), subject)
+  }
+})
+
+test('sponsorship inquiries do not render a link without a usable address', () => {
+  for (const email of [undefined, ' ', 'advertise@example.com', 'ads@vendor.test?bcc=other@vendor.test']) {
+    assert.equal(sponsorshipContact(email, 'GPU featured listing'), '<span class="slot-note">Not accepting sponsorship inquiries yet</span>')
+  }
 })

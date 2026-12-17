@@ -8,6 +8,15 @@ export function html(value: string) {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 }
 
+export function sponsorshipContact(email: string | undefined, subject: string) {
+  const mailbox = email?.trim()
+  if (!mailbox || !/^[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(mailbox) || /(?:@|\.)example\.(?:com|net|org)$/i.test(mailbox)) {
+    return '<span class="slot-note">Not accepting sponsorship inquiries yet</span>'
+  }
+  const recipient = encodeURIComponent(mailbox).replace('%40', '@')
+  return `<a href="mailto:${recipient}?subject=${encodeURIComponent(subject)}" rel="sponsored noopener">Advertise here (email)</a>`
+}
+
 function source(rate: GpuRate | LlmRate) {
   return `<a class="source" href="${html(rate.source_url)}" target="_blank" rel="noopener" aria-label="Pricing source for ${html(rate.provider)}: ${html('gpu' in rate ? rate.gpu : rate.model)}">Source ↗</a>`
 }
