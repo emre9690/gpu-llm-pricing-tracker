@@ -1,4 +1,5 @@
 import type { GpuRate, LlmRate } from './pricing.ts'
+import { readWorkload, workload } from './pricing.ts'
 
 export const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format
 export const rateMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 }).format
@@ -6,6 +7,11 @@ export const number = new Intl.NumberFormat('en-US').format
 
 export function html(value: string) {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
+}
+
+export function workloadInput(key: keyof typeof workload, label: string, raw: string | null) {
+  const { min, max, step } = workload[key]
+  return `<label>${html(label)}<input id="${key}" name="${key}" type="number" inputmode="${step === 1 ? 'numeric' : 'decimal'}" min="${min}" max="${max}" step="${step}" value="${readWorkload(key, raw)}"></label>`
 }
 
 function source(rate: GpuRate | LlmRate) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import gpu from '../data/gpu.json' with { type: 'json' }
 import llm from '../data/llm.json' with { type: 'json' }
 import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload } from '../src/pricing.ts'
-import { gpuRows, llmRows } from '../src/views.ts'
+import { gpuRows, llmRows, workloadInput } from '../src/views.ts'
 
 test('all pricing rows identify their source and update date', () => {
   for (const rows of [gpu, llm]) {
@@ -46,4 +46,11 @@ test('query inputs handle blank or invalid values and constrain numeric limits',
   assert.equal(readWorkload('hours', '90'), 24)
   assert.equal(readWorkload('count', '-2'), 1)
   assert.equal(readWorkload('days', '0'), 0)
+})
+
+test('workload fields request numeric keyboards and preserve fractional GPU hours', () => {
+  assert.match(workloadInput('hours', 'Hours / day', '7.25'), /^<label>Hours \/ day<input .*type="number" inputmode="decimal".*step="0.25" value="7.25"><\/label>$/)
+  for (const key of ['count', 'days', 'requests', 'input', 'output']) {
+    assert.match(workloadInput(key, key, null), /type="number" inputmode="numeric".*step="1"/)
+  }
 })

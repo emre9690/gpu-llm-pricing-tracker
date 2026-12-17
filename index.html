@@ -41,6 +41,7 @@
         <p class="eyebrow">01 <span></span> Hardware</p>
         <h2 id="gpu-title">GPU cloud pricing</h2>
         <p>Compare on-demand rates in USD per GPU-hour. Instances, regions, and availability vary.</p>
+        <a class="calc-jump" href="#gpu-calc-title">Jump to cost calculator ↓</a>
       </header>
       <div class="workbench">
         <div class="catalog">
@@ -54,6 +55,7 @@
               <label>Provider<select id="gpu-provider"><option value="">All providers</option></select></label>
               <label>Price<select id="gpu-price"><option value="">Any price</option><option value="1">Under $1/hr</option><option value="3">Under $3/hr</option><option value="5">Under $5/hr</option><option value="10">Under $10/hr</option></select></label>
             </div>
+            <p id="gpu-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="GPU rates table">
               <table data-table="gpu">
                 <thead><tr><th scope="col"><button data-sort="gpu">GPU</button></th><th scope="col"><button data-sort="provider">Provider / instance</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="usd">$/GPU-hr</button></th><th scope="col">Source</th></tr></thead>
@@ -65,7 +67,7 @@
         </div>
         <aside class="calculator panel" aria-labelledby="gpu-calc-title">
           <p class="eyebrow calc-label">Cost calculator</p>
-          <h3 id="gpu-calc-title">Plan a GPU workload</h3>
+          <h3 id="gpu-calc-title" tabindex="-1">Plan a GPU workload</h3>
           <form id="gpu-form">
             <label>GPU model<select id="gpu-model" name="gpu"></select></label>
             <label>Provider / instance<select id="gpu-offer" name="offer"></select></label>
@@ -83,6 +85,7 @@
         <p class="eyebrow">02 <span></span> Inference</p>
         <h2 id="llm-title">LLM API pricing</h2>
         <p>Standard text inference in USD per 1 million tokens, with uncached input.</p>
+        <a class="calc-jump" href="#llm-calc-title">Jump to cost calculator ↓</a>
       </header>
       <div class="workbench">
         <div class="catalog">
@@ -91,6 +94,7 @@
             <a href="mailto:advertise@example.com?subject=API%20featured%20listing" rel="sponsored noopener">Advertise here ↗</a>
           </aside>
           <div class="panel">
+            <p id="llm-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="LLM rates table">
               <table data-table="llm">
                 <thead><tr><th scope="col"><button data-sort="model">Model</button></th><th scope="col"><button data-sort="provider">Provider</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="input">Input $/M</button></th><th scope="col" class="numeric"><button data-sort="output">Output $/M</button></th><th scope="col">Source</th></tr></thead>
@@ -101,7 +105,7 @@
         </div>
         <aside class="calculator panel" aria-labelledby="llm-calc-title">
           <p class="eyebrow calc-label">Cost calculator</p>
-          <h3 id="llm-calc-title">Plan an API workload</h3>
+          <h3 id="llm-calc-title" tabindex="-1">Plan an API workload</h3>
           <form id="llm-form"><div class="inputs" id="llm-inputs"></div></form>
           <p class="caption">30-day month · ranking by token cost only</p>
           <div id="llm-total" class="alternatives"></div>
