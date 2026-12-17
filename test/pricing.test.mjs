@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import gpu from '../data/gpu.json' with { type: 'json' }
 import llm from '../data/llm.json' with { type: 'json' }
 import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload } from '../src/pricing.ts'
-import { gpuRows, llmRows, sponsorshipContact } from '../src/views.ts'
+import { gpuRows, llmRows, sponsorshipContact, workloadInput } from '../src/views.ts'
 
 test('all pricing rows identify their source and update date', () => {
   for (const rows of [gpu, llm]) {
@@ -67,5 +67,12 @@ test('sponsorship inquiry links percent-encode apostrophes in the mailbox', () =
 test('sponsorship inquiries do not render a link without a usable address', () => {
   for (const email of [undefined, ' ', 'advertise@example.com', 'ads@vendor.test?bcc=other@vendor.test']) {
     assert.equal(sponsorshipContact(email, 'GPU featured listing'), '<span class="slot-note">Not accepting sponsorship inquiries yet</span>')
+  }
+})
+
+test('workload fields request numeric keyboards and preserve fractional GPU hours', () => {
+  assert.match(workloadInput('hours', 'Hours / day', '7.25'), /^<label>Hours \/ day<input .*type="number" inputmode="decimal".*step="0.25" value="7.25"><\/label>$/)
+  for (const key of ['count', 'days', 'requests', 'input', 'output']) {
+    assert.match(workloadInput(key, key, null), /type="number" inputmode="numeric".*step="1"/)
   }
 })

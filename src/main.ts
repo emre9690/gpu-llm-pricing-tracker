@@ -2,7 +2,7 @@ import gpuData from '../data/gpu.json'
 import llmData from '../data/llm.json'
 import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload, workload } from './pricing.ts'
 import type { GpuRate, LlmRate } from './pricing.ts'
-import { gpuRows, html, llmRows, money, number, rateMoney } from './views.ts'
+import { gpuRows, html, llmRows, money, number, rateMoney, workloadInput } from './views.ts'
 import './style.css'
 
 const gpuRates: GpuRate[] = gpuData
@@ -61,6 +61,26 @@ for (const filter of [gpuFilter, providerFilter, priceFilter]) filter.addEventLi
 renderGpuTable()
 sortable('llm', 'input', () => [...llmRates], llmRows)
 
+for (const hint of document.querySelectorAll<HTMLElement>('.scroll-hint')) {
+  const region = hint.nextElementSibling as HTMLElement
+  const table = region.querySelector('table')!
+  const pinnedHeader = table.querySelector('thead th')!
+  region.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+    const cell = target.closest('th, td')
+    if (!cell || cell === target || cell === pinnedHeader) return
+    const overlap = pinnedHeader.getBoundingClientRect().right - target.getBoundingClientRect().left
+    if (overlap > 0) region.scrollLeft -= overlap + 5
+  })
+  const observer = new ResizeObserver(() => {
+    hint.hidden = region.scrollWidth <= region.clientWidth
+    if (hint.hidden) region.removeAttribute('aria-describedby')
+    else region.setAttribute('aria-describedby', hint.id)
+  })
+  observer.observe(region)
+  observer.observe(table)
+}
+
 const gpuModel = $<HTMLSelectElement>('gpu-model')
 const gpuOffer = $<HTMLSelectElement>('gpu-offer')
 gpuModel.innerHTML = options(models)
@@ -83,10 +103,8 @@ const llmFields = { requests: 'Requests / day', input: 'Avg. input tokens', outp
 const allFields = [...Object.keys(gpuFields), ...Object.keys(llmFields)] as WorkloadKey[]
 
 function addInputs(id: string, fields: Partial<Record<WorkloadKey, string>>) {
-  $(id).innerHTML = (Object.entries(fields) as [WorkloadKey, string][]).map(([key, label]) => {
-    const { min, max, step } = workload[key]
-    return `<label>${label}<input id="${key}" name="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${readWorkload(key, params.get(key))}"></label>`
-  }).join('')
+  $(id).innerHTML = (Object.entries(fields) as [WorkloadKey, string][])
+    .map(([key, label]) => workloadInput(key, label, params.get(key))).join('')
 }
 
 addInputs('gpu-inputs', gpuFields)
