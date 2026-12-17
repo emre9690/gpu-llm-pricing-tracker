@@ -66,7 +66,9 @@ for (const hint of document.querySelectorAll<HTMLElement>('.scroll-hint')) {
   const table = region.querySelector('table')!
   const pinnedHeader = table.querySelector('thead th')!
   region.addEventListener('focusin', ({ target }) => {
-    if (!(target instanceof HTMLElement) || pinnedHeader.contains(target) || !target.matches(':focus-visible')) return
+    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+    const cell = target.closest('th, td')
+    if (!cell || cell === target || cell === pinnedHeader) return
     const overlap = pinnedHeader.getBoundingClientRect().right - target.getBoundingClientRect().left
     if (overlap > 0) region.scrollLeft -= overlap + 5
   })
