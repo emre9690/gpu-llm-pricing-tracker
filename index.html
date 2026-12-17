@@ -113,7 +113,7 @@
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">How to read these prices</h2>
       <p>We collect public list rates and link to the pricing source for each offer. GPU list rates are normalized per GPU-hour; the calculator rounds up to whole instances when an offer requires a bundle. Alternatives use the same GPU family, not necessarily the same form factor, VRAM, or network performance. Approximate rates (≈) include marketplace estimates and other rates that can vary. GPU estimates exclude storage, data transfer, plan fees, and taxes.</p>
-      <p>API estimates apply the listed price to your average input and output tokens. Models with a listed base-input threshold below your average are omitted. Quotes exclude caching, batch discounts, tools, taxes, and higher pricing tiers. Individual requests can still cross a pricing threshold. Confirm current rates and availability with the provider before buying.</p>
+      <p>API estimates apply the listed price to your average input and output tokens. Quotes omit models when average input exceeds their listed base-price threshold or combined input and output exceed their listed context window. Quotes exclude caching, batch discounts, tools, taxes, and higher pricing tiers. Individual requests can still cross a pricing threshold. Confirm current rates and availability with the provider before buying.</p>
     </section>
   </main>
   <footer>

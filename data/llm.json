@@ -12,8 +12,8 @@
   {"id":"mistral-small","model":"Mistral Small 4","provider":"Mistral","input":0.15,"output":0.60,"note":"Standard text","last_updated":"2026-12-17","source_url":"https://docs.mistral.ai/inference/pricing"},
   {"id":"deepseek-flash","model":"DeepSeek V4.1 Flash","provider":"DeepSeek","input":0.30,"output":1.20,"note":"Peak hours · off-peak is half","last_updated":"2026-12-17","source_url":"https://api-docs.deepseek.com/quick_start/pricing/"},
   {"id":"deepseek-pro","model":"DeepSeek V4 Pro","provider":"DeepSeek","input":1.32,"output":3.96,"note":"Peak hours · off-peak is half","last_updated":"2026-12-17","source_url":"https://api-docs.deepseek.com/quick_start/pricing/"},
-  {"id":"llama-scout","model":"Llama 4 Scout","provider":"Groq","input":0.11,"output":0.34,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
-  {"id":"llama-versatile","model":"Llama 3.3 70B","provider":"Groq","input":0.59,"output":0.79,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
-  {"id":"llama-instant","model":"Llama 3.1 8B","provider":"Groq","input":0.05,"output":0.08,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"llama-scout","model":"Llama 4 Scout","provider":"Groq","input":0.11,"output":0.34,"note":"Meta model · 128k context","context_window":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"llama-versatile","model":"Llama 3.3 70B","provider":"Groq","input":0.59,"output":0.79,"note":"Meta model · 128k context","context_window":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"llama-instant","model":"Llama 3.1 8B","provider":"Groq","input":0.05,"output":0.08,"note":"Meta model · 128k context","context_window":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
   {"id":"together-flash","model":"DeepSeek V4.1 Flash 1214","provider":"Together AI","input":0.24,"output":0.96,"note":"Serverless · standard text","last_updated":"2026-12-17","source_url":"https://www.together.ai/pricing"}
 ]

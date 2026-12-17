@@ -19,6 +19,7 @@ export interface LlmRate {
   output: number
   note: string
   max_base_input?: number
+  context_window?: number
   last_updated: string
   source_url: string
 }
@@ -51,7 +52,9 @@ export function gpuAlternatives(rates: GpuRate[], selected: GpuRate, count: numb
 }
 
 export function llmQuotes(rates: LlmRate[], requests: number, input: number, output: number) {
-  return rates.filter(rate => rate.max_base_input == null || input <= rate.max_base_input)
+  return rates.filter(rate =>
+    (rate.max_base_input == null || input <= rate.max_base_input)
+    && (rate.context_window == null || input + output <= rate.context_window))
     .map(rate => ({ rate, total: requests * 30 * (input * rate.input + output * rate.output) / 1e6 }))
     .sort((a, b) => a.total - b.total)
 }

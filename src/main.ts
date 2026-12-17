@@ -122,7 +122,7 @@ function renderLlm() {
   $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + (quotes.length
     ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
     : '<p class="caption">No listed base rates for this workload.</p>')
-    + (quotes.length < llmRates.length ? '<p class="caption">Some rates were excluded due to their listed input limits.</p>' : '')
+    + (quotes.length < llmRates.length ? '<p class="caption">Some rates were excluded due to their listed input or context limits.</p>' : '')
 }
 
 gpuModel.addEventListener('change', () => fillOffers())

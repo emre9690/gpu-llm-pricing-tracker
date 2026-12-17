@@ -20,7 +20,7 @@ For public deployments, set `SITE_URL` to the HTTPS site origin so the server em
 
 - Edit `data/gpu.json` and `data/llm.json` using the linked public rate sheets. Use ISO YYYY-MM-DD for each `last_updated` and retain unique IDs so shared links keep working.
 - GPU prices are on-demand USD per GPU-hour. For a multi-GPU VM or node, divide the hourly node rate by its GPU count and put that count in `bundle`. Label a representative US region or configuration in `offer`. Mark indicative prices such as marketplace medians with `approx: true`.
-- API prices use uncached text inputs and standard text outputs in USD per million tokens. Specify context thresholds in `max_base_input` so models are excluded from quotes outside the scope of the listed rate. Identify any time-sensitive or tiered rate in `note`.
+- API prices use uncached text inputs and standard text outputs in USD per million tokens. Use `max_base_input` for base-price input thresholds and `context_window` for combined input and output limits. Identify any time-sensitive or tiered rate in `note`.
 - Run `npm test` and `npm run build`, then redeploy. Replace the example mailto links before selling placements; paid outbound placement links must keep `rel="sponsored noopener"`.
 
 GPU alternatives use the same GPU family and sort by total cost after rounding up to whole GPU bundles. Compute rates exclude storage, data transfer, plan fees, and taxes. API estimates use a 30-day month and do not account for caching, batch discounts, tools, or long-context surcharges.
