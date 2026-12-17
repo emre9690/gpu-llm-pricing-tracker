@@ -53,7 +53,7 @@
             <div class="filters">
               <label>GPU model<select id="gpu-filter"><option value="">All GPUs</option></select></label>
               <label>Provider<select id="gpu-provider"><option value="">All providers</option></select></label>
-              <label>Price<select id="gpu-price"><option value="">Any price</option><option value="1">Under $1/hr</option><option value="3">Under $3/hr</option><option value="5">Under $5/hr</option><option value="10">Under $10/hr</option></select></label>
+              <label>Hourly price per GPU<select id="gpu-price"><option value="">Any price</option><option value="1">Under $1/hr</option><option value="3">Under $3/hr</option><option value="5">Under $5/hr</option><option value="10">Under $10/hr</option></select></label>
             </div>
             <p id="gpu-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="GPU rates table">
@@ -62,7 +62,7 @@
                 <tbody id="gpu-rows"><!-- gpu-rows --></tbody>
               </table>
             </div>
-            <p id="gpu-count" class="table-foot" aria-live="polite"></p>
+            <div class="table-foot"><span id="gpu-count" aria-live="polite"></span><button type="button" id="gpu-clear" hidden>Clear filters</button></div>
           </div>
         </div>
         <aside class="calculator panel" aria-labelledby="gpu-calc-title">
@@ -117,7 +117,7 @@
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">How to read these prices</h2>
       <p>We collect public list rates and link to the pricing source for each offer. GPU list rates are normalized per GPU-hour; the calculator rounds up to whole instances when an offer requires a bundle. Alternatives use the same GPU family, not necessarily the same form factor, VRAM, or network performance. Approximate rates (≈) include marketplace estimates and other rates that can vary. GPU estimates exclude storage, data transfer, plan fees, and taxes.</p>
-      <p>API estimates apply the listed price to your average input and output tokens. Quotes omit models when average input exceeds their listed base-price threshold or combined input and output exceed their listed context window. Quotes exclude caching, batch discounts, tools, taxes, and higher pricing tiers. Individual requests can still cross a pricing threshold. Confirm current rates and availability with the provider before buying.</p>
+      <p>API estimates apply the listed price to your average input and output tokens. Quotes omit models when the workload exceeds their listed base-price input threshold, combined context window, or maximum output. Quotes exclude caching, batch discounts, tools, taxes, and higher pricing tiers. Individual requests can still cross a pricing threshold. Confirm current rates and limits with the provider before buying.</p>
     </section>
   </main>
   <footer>

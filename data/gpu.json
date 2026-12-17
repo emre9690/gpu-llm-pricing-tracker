@@ -22,7 +22,7 @@
   {"id":"paperspace-a100","gpu":"A100 80GB","provider":"Paperspace","offer":"A100-80G VM · Growth plan","vram":80,"usd":3.18,"bundle":1,"last_updated":"2026-12-17","source_url":"https://docs.digitalocean.com/products/paperspace/pricing/"},
   {"id":"together-h100","gpu":"H100","provider":"Together AI","offer":"On-demand cluster","vram":80,"usd":3.99,"bundle":8,"last_updated":"2026-12-17","source_url":"https://www.together.ai/accelerated-compute"},
   {"id":"together-h200","gpu":"H200","provider":"Together AI","offer":"On-demand cluster","vram":140,"usd":5.99,"bundle":8,"last_updated":"2026-12-17","source_url":"https://www.together.ai/accelerated-compute"},
-  {"id":"vast-4090","gpu":"RTX 4090","provider":"Vast.ai","offer":"Marketplace · observed median","vram":24,"usd":0.27,"bundle":1,"approx":true,"last_updated":"2026-12-17","source_url":"https://vast.ai/pricing/gpu/RTX-4090"},
-  {"id":"vast-h100","gpu":"H100","provider":"Vast.ai","offer":"Marketplace · observed median","vram":80,"usd":2.67,"bundle":1,"approx":true,"last_updated":"2026-12-17","source_url":"https://vast.ai/pricing"},
+  {"id":"vast-4090","gpu":"RTX 4090","provider":"Vast.ai","offer":"Marketplace · observed median","vram":24,"usd":0.45,"bundle":1,"approx":true,"last_updated":"2026-12-17","source_url":"https://vast.ai/pricing"},
+  {"id":"vast-h100","gpu":"H100","provider":"Vast.ai","offer":"SXM · marketplace median","vram":80,"usd":2.16,"bundle":1,"approx":true,"last_updated":"2026-12-17","source_url":"https://vast.ai/pricing"},
   {"id":"do-h200","gpu":"H200","provider":"DigitalOcean","offer":"GPU Droplet · 1 GPU","vram":141,"usd":4.47,"bundle":1,"last_updated":"2026-12-17","source_url":"https://www.digitalocean.com/pricing/gpu-droplets"}
 ]

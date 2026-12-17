@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import gpu from '../data/gpu.json' with { type: 'json' }
 import llm from '../data/llm.json' with { type: 'json' }
-import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload } from '../src/pricing.ts'
+import { gpuAlternatives, gpuQuote, llmLimit, llmQuotes, readWorkload } from '../src/pricing.ts'
 import { gpuRows, llmRows, sponsorshipContact, workloadInput } from '../src/views.ts'
 
 test('all pricing rows identify their source and update date', () => {
@@ -25,6 +25,11 @@ test('GPU estimates bill whole instances and alternatives rank by total, not uni
   assert.deepEqual(gpuAlternatives(rates, selected, 1, 2, 3).map(quote => [quote.rate.id, quote.total]), [['single', 12], ['bundle', 48]])
 })
 
+test('GPU rows show the full hourly charge only when there is a bundle', () => {
+  assert.match(gpuRows(gpu.filter(rate => rate.id === 'together-h100')), /8 GPUs min · \$31\.92\/instance-hr/)
+  assert.doesNotMatch(gpuRows(gpu.filter(rate => rate.id === 'vast-h100')), /instance-hr/)
+})
+
 test('API estimates combine input and output over 30 days, ranking applicable base rates', () => {
   const rates = [{ id: 'a', input: 4, output: 2 }, { id: 'b', input: 1, output: 10 }, { id: 'c', input: 0.01, output: 0.02, max_base_input: 500 }]
   assert.deepEqual(llmQuotes(rates, 1000, 1000, 2000).map(quote => [quote.rate.id, quote.total]), [['a', 240], ['b', 630]])
@@ -37,6 +42,20 @@ test('Groq estimates exclude workloads over the combined context window', () => 
   const overLimit = llmQuotes(llm, 1000, 120000, 11073).map(quote => quote.rate.provider)
   assert.ok(!overLimit.includes('Groq'))
   assert.ok(overLimit.includes('OpenAI'))
+})
+
+test('retired Groq rates are not listed', () => {
+  assert.ok(llm.filter(rate => rate.provider === 'Groq').every(rate => rate.id.startsWith('groq-gpt-oss-')))
+})
+
+test('DeepSeek estimates exclude workloads beyond the published context or output limit', () => {
+  const rates = llm.filter(rate => rate.provider === 'DeepSeek')
+  assert.equal(rates.length, 2)
+  assert.equal(llmQuotes(rates, 1000, 616000, 384000).length, 2)
+  assert.equal(llmQuotes(rates, 1000, 616001, 384000).length, 0)
+  assert.equal(llmQuotes(rates, 1000, 1000, 384001).length, 0)
+  assert.deepEqual(llmLimit(rates[0], 616001, 384000), { label: 'combined context window', tokens: 1000000 })
+  assert.deepEqual(llmLimit(rates[0], 1000, 384001), { label: 'maximum output', tokens: 384000 })
 })
 
 test('query inputs handle blank or invalid values and constrain numeric limits', () => {
