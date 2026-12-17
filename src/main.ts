@@ -240,8 +240,9 @@ function renderGpu() {
   $('gpu-total').innerHTML = `<span>Estimated compute cost</span><strong>${selected.approx ? '≈ ' : ''}${money(total)}</strong>
     <small>${number(billed)} billed GPU${billed === 1 ? '' : 's'} × ${number(hours * days)} hr × ${rateMoney(selected.usd)}/hr${billed > count ? ' · whole instances' : ''}</small>`
   const alternatives = gpuAlternatives(gpuRates, selected, count, hours, days).slice(0, 3)
+  const alternativesOpen = $('gpu-alts').querySelector('details')?.open
   $('gpu-alts').innerHTML = (alternatives.length
-    ? `<details class="rate-comparison"><summary>Lowest-cost ${html(selected.gpu)} alternatives</summary><ol>${alternatives.map(({ rate, billed, total: alternativeTotal }) => `<li${alternativeTotal < total && alternativeTotal === alternatives[0].total ? ' class="best-quote"' : ''}><span>${html(rate.provider)}<small>${html(rate.offer)} · <span class="measurement">${billed}</span> billed</small></span><b>${rate.approx ? '≈ ' : ''}${money(alternativeTotal)}</b></li>`).join('')}</ol></details>`
+    ? `<details class="rate-comparison"${alternativesOpen ? ' open' : ''}><summary>Lowest-cost ${html(selected.gpu)} alternatives</summary><ol>${alternatives.map(({ rate, billed, total: alternativeTotal }) => `<li${alternativeTotal < total && alternativeTotal === alternatives[0].total ? ' class="best-quote"' : ''}><span>${html(rate.provider)}<small>${html(rate.offer)} · <span class="measurement">${billed}</span> billed</small></span><b>${rate.approx ? '≈ ' : ''}${money(alternativeTotal)}</b></li>`).join('')}</ol></details>`
     : '<p class="caption">No other offers in this GPU family.</p>')
 }
 
