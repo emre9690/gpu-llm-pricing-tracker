@@ -28,6 +28,10 @@ function syncEstimatorLayout() {
     // Moving a node clears focus. Keep the control, or its summary if collapsed.
     const target = focusedEstimator.open || summary.contains(focused) ? focused! : summary
     target.focus({ preventScroll: true })
+    const bounds = target.getBoundingClientRect()
+    if (bounds.top < 0 || bounds.bottom > innerHeight) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
   }
 }
 compactLayout.addEventListener('change', syncEstimatorLayout)
