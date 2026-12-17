@@ -1,0 +1,19 @@
+[
+  {"id":"gpt-6.3-astra","model":"GPT-6.3 Astra","provider":"OpenAI","input":8,"output":40,"note":"Standard short context","max_base_input":272000,"last_updated":"2026-12-17","source_url":"https://developers.openai.com/api/docs/pricing"},
+  {"id":"gpt-6.2-sol","model":"GPT-6.2 Sol","provider":"OpenAI","input":2,"output":10,"note":"Standard short context","max_base_input":272000,"last_updated":"2026-12-17","source_url":"https://developers.openai.com/api/docs/pricing"},
+  {"id":"gpt-6.1-terra","model":"GPT-6.1 Terra","provider":"OpenAI","input":1,"output":5,"note":"Standard short context","max_base_input":272000,"last_updated":"2026-12-17","source_url":"https://developers.openai.com/api/docs/pricing"},
+  {"id":"gpt-6-luna","model":"GPT-6 Luna","provider":"OpenAI","input":0.10,"output":0.50,"note":"Standard short context","max_base_input":272000,"last_updated":"2026-12-17","source_url":"https://developers.openai.com/api/docs/pricing"},
+  {"id":"claude-opus","model":"Claude Opus 5.5","provider":"Anthropic","input":4,"output":20,"note":"Standard text","last_updated":"2026-12-17","source_url":"https://platform.claude.com/docs/en/about-claude/pricing"},
+  {"id":"claude-sonnet","model":"Claude Sonnet 5.5","provider":"Anthropic","input":2,"output":10,"note":"Standard text","last_updated":"2026-12-17","source_url":"https://platform.claude.com/docs/en/about-claude/pricing"},
+  {"id":"claude-haiku","model":"Claude Haiku 5.5","provider":"Anthropic","input":0.10,"output":0.50,"note":"Prompts ≤100k tokens","max_base_input":100000,"last_updated":"2026-12-17","source_url":"https://platform.claude.com/docs/en/about-claude/pricing"},
+  {"id":"gemini-flash","model":"Gemini 3.8 Flash","provider":"Google","input":0.75,"output":3.75,"note":"Intro rate through Dec 31, 2026; then $1.50 / $7.50","last_updated":"2026-12-17","source_url":"https://aistudio.google.com/docs/pricing"},
+  {"id":"gemini-pro","model":"Gemini 3.1 Pro Preview","provider":"Google","input":2,"output":12,"note":"Prompts ≤200k tokens","max_base_input":200000,"last_updated":"2026-12-17","source_url":"https://aistudio.google.com/docs/pricing"},
+  {"id":"mistral-large","model":"Mistral Large 4","provider":"Mistral","input":0.70,"output":2.10,"note":"Standard text","last_updated":"2026-12-17","source_url":"https://docs.mistral.ai/inference/pricing"},
+  {"id":"mistral-small","model":"Mistral Small 4","provider":"Mistral","input":0.15,"output":0.60,"note":"Standard text","last_updated":"2026-12-17","source_url":"https://docs.mistral.ai/inference/pricing"},
+  {"id":"deepseek-flash","model":"DeepSeek V4.1 Flash","provider":"DeepSeek","input":0.30,"output":1.20,"note":"Peak hours · off-peak is half","last_updated":"2026-12-17","source_url":"https://api-docs.deepseek.com/quick_start/pricing/"},
+  {"id":"deepseek-pro","model":"DeepSeek V4 Pro","provider":"DeepSeek","input":1.32,"output":3.96,"note":"Peak hours · off-peak is half","last_updated":"2026-12-17","source_url":"https://api-docs.deepseek.com/quick_start/pricing/"},
+  {"id":"llama-scout","model":"Llama 4 Scout","provider":"Groq","input":0.11,"output":0.34,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"llama-versatile","model":"Llama 3.3 70B","provider":"Groq","input":0.59,"output":0.79,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"llama-instant","model":"Llama 3.1 8B","provider":"Groq","input":0.05,"output":0.08,"note":"Meta model · 128k context","max_base_input":128000,"last_updated":"2026-12-17","source_url":"https://home.cloud.groq.io/pricing"},
+  {"id":"together-flash","model":"DeepSeek V4.1 Flash 1214","provider":"Together AI","input":0.24,"output":0.96,"note":"Serverless · standard text","last_updated":"2026-12-17","source_url":"https://www.together.ai/pricing"}
+]

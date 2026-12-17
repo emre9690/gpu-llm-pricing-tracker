@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f34">
+  <meta name="description" content="Compare on-demand GPU cloud rental prices and LLM API token rates, then estimate your GPU or model spend with a shareable cost calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Compute Ledger">
+  <meta property="og:title" content="Compute Ledger — GPU &amp; LLM API Pricing">
+  <meta property="og:description" content="Compare cloud GPU and token prices. Estimate your bill before you build.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <title>Compute Ledger — GPU Cloud &amp; LLM API Pricing Tracker</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell bar">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="30" height="30">Compute <b>Ledger</b></a>
+      <nav aria-label="Main navigation"><a href="#gpu">GPU cloud</a><a href="#llm">LLM APIs</a></nav>
+      <span class="snapshot"><span class="dot"></span> Pricing snapshot</span>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span></span> AI Infrastructure · Price Index</p>
+        <h1>Know your compute costs.</h1>
+        <p class="lede">Compare cloud GPU rentals and LLM API rates. Plug in your workload to estimate what you’ll spend before you commit.</p>
+        <p class="asof">Last updated <!-- snapshot-date --> <span>·</span> All prices in USD</p>
+      </div>
+      <div class="hero-stats">
+        <div><strong><!-- gpu-count --></strong><span>GPU offers</span></div><div><strong><!-- llm-count --></strong><span>API rates</span></div>
+      </div>
+    </section>
+
+    <section id="gpu" class="market" aria-labelledby="gpu-title">
+      <header class="section-head">
+        <p class="eyebrow">01 <span></span> Hardware</p>
+        <h2 id="gpu-title">GPU cloud pricing</h2>
+        <p>Compare on-demand rates in USD per GPU-hour. Instances, regions, and availability vary.</p>
+      </header>
+      <div class="workbench">
+        <div class="catalog">
+          <aside class="sponsored" aria-label="Sponsored GPU feature">
+            <div><span class="badge">Sponsored</span><strong>Featured GPU provider</strong><span class="slot-note">Available placement</span></div>
+            <a href="mailto:advertise@example.com?subject=GPU%20featured%20listing" rel="sponsored noopener">Advertise here ↗</a>
+          </aside>
+          <div class="panel">
+            <div class="filters">
+              <label>GPU model<select id="gpu-filter"><option value="">All GPUs</option></select></label>
+              <label>Provider<select id="gpu-provider"><option value="">All providers</option></select></label>
+              <label>Price<select id="gpu-price"><option value="">Any price</option><option value="1">Under $1/hr</option><option value="3">Under $3/hr</option><option value="5">Under $5/hr</option><option value="10">Under $10/hr</option></select></label>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="GPU rates table">
+              <table data-table="gpu">
+                <thead><tr><th scope="col"><button data-sort="gpu">GPU</button></th><th scope="col"><button data-sort="provider">Provider / instance</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="usd">$/GPU-hr</button></th><th scope="col">Source</th></tr></thead>
+                <tbody id="gpu-rows"><!-- gpu-rows --></tbody>
+              </table>
+            </div>
+            <p id="gpu-count" class="table-foot" aria-live="polite"></p>
+          </div>
+        </div>
+        <aside class="calculator panel" aria-labelledby="gpu-calc-title">
+          <p class="eyebrow calc-label">Cost calculator</p>
+          <h3 id="gpu-calc-title">Plan a GPU workload</h3>
+          <form id="gpu-form">
+            <label>GPU model<select id="gpu-model" name="gpu"></select></label>
+            <label>Provider / instance<select id="gpu-offer" name="offer"></select></label>
+            <div class="inputs" id="gpu-inputs"></div>
+          </form>
+          <div id="gpu-total" class="total" aria-live="polite"></div>
+          <div id="gpu-alts" class="alternatives"></div>
+          <button type="button" class="share" data-share="gpu">Copy GPU estimate link</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="llm" class="market" aria-labelledby="llm-title">
+      <header class="section-head">
+        <p class="eyebrow">02 <span></span> Inference</p>
+        <h2 id="llm-title">LLM API pricing</h2>
+        <p>Standard text inference in USD per 1 million tokens, with uncached input.</p>
+      </header>
+      <div class="workbench">
+        <div class="catalog">
+          <aside class="sponsored" aria-label="Sponsored LLM API feature">
+            <div><span class="badge">Sponsored</span><strong>Featured API provider</strong><span class="slot-note">Available placement</span></div>
+            <a href="mailto:advertise@example.com?subject=API%20featured%20listing" rel="sponsored noopener">Advertise here ↗</a>
+          </aside>
+          <div class="panel">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="LLM rates table">
+              <table data-table="llm">
+                <thead><tr><th scope="col"><button data-sort="model">Model</button></th><th scope="col"><button data-sort="provider">Provider</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="input">Input $/M</button></th><th scope="col" class="numeric"><button data-sort="output">Output $/M</button></th><th scope="col">Source</th></tr></thead>
+                <tbody id="llm-rows"><!-- llm-rows --></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <aside class="calculator panel" aria-labelledby="llm-calc-title">
+          <p class="eyebrow calc-label">Cost calculator</p>
+          <h3 id="llm-calc-title">Plan an API workload</h3>
+          <form id="llm-form"><div class="inputs" id="llm-inputs"></div></form>
+          <p class="caption">30-day month · ranking by token cost only</p>
+          <div id="llm-total" class="alternatives"></div>
+          <button type="button" class="share" data-share="llm">Copy API estimate link</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">How to read these prices</h2>
+      <p>We collect public list rates and link to the pricing source for each offer. GPU list rates are normalized per GPU-hour; the calculator rounds up to whole instances when an offer requires a bundle. Alternatives use the same GPU family, not necessarily the same form factor, VRAM, or network performance. Approximate rates (≈) include marketplace estimates and other rates that can vary. GPU estimates exclude storage, data transfer, plan fees, and taxes.</p>
+      <p>API estimates apply the listed price to your average input and output tokens. Models with a listed base-input threshold below your average are omitted. Quotes exclude caching, batch discounts, tools, taxes, and higher pricing tiers. Individual requests can still cross a pricing threshold. Confirm current rates and availability with the provider before buying.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="shell footer">
+      <div><strong>Compute Ledger</strong><p>Sponsored slots are labeled and do not affect table ordering or calculator rankings.</p></div>
+      <a href="https://app.devin.ai/sessions/7fcc894fe5b8470b98da66e924291281">Request changes ↗</a>
+    </div>
+  </footer>
+  <div id="announce" class="sr-only" role="status"></div>
+  <noscript><p class="shell">Enable JavaScript to use sorting, filters, and cost calculators. Pricing tables are available above.</p></noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+export interface GpuRate {
+  id: string
+  gpu: string
+  provider: string
+  offer: string
+  vram: number
+  usd: number
+  bundle: number
+  approx?: boolean
+  last_updated: string
+  source_url: string
+}
+
+export interface LlmRate {
+  id: string
+  model: string
+  provider: string
+  input: number
+  output: number
+  note: string
+  max_base_input?: number
+  last_updated: string
+  source_url: string
+}
+
+export const workload = {
+  count: { default: 1, min: 1, max: 10000, step: 1 },
+  hours: { default: 8, min: 0, max: 24, step: 0.25 },
+  days: { default: 30, min: 0, max: 3650, step: 1 },
+  requests: { default: 10000, min: 0, max: 100000000, step: 1 },
+  input: { default: 1000, min: 0, max: 1000000, step: 1 },
+  output: { default: 500, min: 0, max: 1000000, step: 1 },
+} as const
+
+export function readWorkload(key: keyof typeof workload, raw: string | null) {
+  const limits = workload[key]
+  if (raw == null || !raw.trim() || !Number.isFinite(Number(raw))) return limits.default
+  const bounded = Math.max(limits.min, Math.min(limits.max, Number(raw)))
+  return Math.round(bounded / limits.step) * limits.step
+}
+
+export function gpuQuote(rate: GpuRate, count: number, hours: number, days: number) {
+  const billed = Math.ceil(count / rate.bundle) * rate.bundle
+  return { rate, billed, total: billed * hours * days * rate.usd }
+}
+
+export function gpuAlternatives(rates: GpuRate[], selected: GpuRate, count: number, hours: number, days: number) {
+  return rates.filter(rate => rate.id !== selected.id && rate.gpu === selected.gpu)
+    .map(rate => gpuQuote(rate, count, hours, days))
+    .sort((a, b) => a.total - b.total)
+}
+
+export function llmQuotes(rates: LlmRate[], requests: number, input: number, output: number) {
+  return rates.filter(rate => rate.max_base_input == null || input <= rate.max_base_input)
+    .map(rate => ({ rate, total: requests * 30 * (input * rate.input + output * rate.output) / 1e6 }))
+    .sort((a, b) => a.total - b.total)
+}

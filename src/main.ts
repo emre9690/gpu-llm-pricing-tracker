@@ -1,0 +1,163 @@
+import gpuData from '../data/gpu.json'
+import llmData from '../data/llm.json'
+import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload, workload } from './pricing.ts'
+import type { GpuRate, LlmRate } from './pricing.ts'
+import { gpuRows, html, llmRows, money, number, rateMoney } from './views.ts'
+import './style.css'
+
+const gpuRates: GpuRate[] = gpuData
+const llmRates: LlmRate[] = llmData
+type WorkloadKey = keyof typeof workload
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
+const params = new URLSearchParams(location.search)
+const models = [...new Set(gpuRates.map(rate => rate.gpu))].sort()
+const providers = [...new Set(gpuRates.map(rate => rate.provider))].sort()
+
+function options(values: string[]) {
+  return values.map(value => `<option>${html(value)}</option>`).join('')
+}
+
+const gpuFilter = $<HTMLSelectElement>('gpu-filter')
+const providerFilter = $<HTMLSelectElement>('gpu-provider')
+const priceFilter = $<HTMLSelectElement>('gpu-price')
+gpuFilter.insertAdjacentHTML('beforeend', options(models))
+providerFilter.insertAdjacentHTML('beforeend', options(providers))
+
+function sortable<T extends object>(
+  name: 'gpu' | 'llm', initial: keyof T, rows: () => T[], render: (items: T[]) => string,
+  update?: (count: number) => void,
+) {
+  let key = initial
+  let direction = 1
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(`[data-table="${name}"] [data-sort]`)]
+  const redraw = () => {
+    const items = rows().sort((a, b) => {
+      const x = a[key]
+      const y = b[key]
+      return direction * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
+    })
+    $(`${name}-rows`).innerHTML = render(items) || '<tr><td colspan="4">No offers match these filters.</td></tr>'
+    update?.(items.length)
+  }
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const selected = button.dataset.sort as keyof T
+      direction = selected === key ? -direction : 1
+      key = selected
+      for (const other of buttons) other.closest('th')?.removeAttribute('aria-sort')
+      button.closest('th')?.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending')
+      redraw()
+    })
+  }
+  return redraw
+}
+
+const renderGpuTable = sortable('gpu', 'usd', () => gpuRates.filter(rate =>
+  (!gpuFilter.value || gpuFilter.value === rate.gpu)
+  && (!providerFilter.value || providerFilter.value === rate.provider)
+  && (!priceFilter.value || rate.usd < Number(priceFilter.value))), gpuRows,
+  count => { $('gpu-count').textContent = `${count} of ${gpuRates.length} offers · ≈ approximate` })
+for (const filter of [gpuFilter, providerFilter, priceFilter]) filter.addEventListener('change', renderGpuTable)
+renderGpuTable()
+sortable('llm', 'input', () => [...llmRates], llmRows)
+
+const gpuModel = $<HTMLSelectElement>('gpu-model')
+const gpuOffer = $<HTMLSelectElement>('gpu-offer')
+gpuModel.innerHTML = options(models)
+
+function fillOffers(selected?: string) {
+  const offers = gpuRates.filter(rate => rate.gpu === gpuModel.value)
+    .sort((a, b) => a.usd - b.usd)
+  gpuOffer.innerHTML = offers.map(rate => `<option value="${html(rate.id)}">${html(rate.provider)} · ${html(rate.offer)}</option>`).join('')
+  if (selected && offers.some(rate => rate.id === selected)) gpuOffer.value = selected
+}
+
+const startOffer = gpuRates.find(rate => rate.id === params.get('offer'))
+  ?? gpuRates.find(rate => rate.id === 'runpod-h100-pcie')
+const sharedGpu = params.get('gpu')
+gpuModel.value = sharedGpu && models.includes(sharedGpu) ? sharedGpu : startOffer?.gpu ?? models[0]
+fillOffers(startOffer?.id)
+
+const gpuFields = { count: 'GPUs', hours: 'Hours / day', days: 'Days' } as const
+const llmFields = { requests: 'Requests / day', input: 'Avg. input tokens', output: 'Avg. output tokens' } as const
+const allFields = [...Object.keys(gpuFields), ...Object.keys(llmFields)] as WorkloadKey[]
+
+function addInputs(id: string, fields: Partial<Record<WorkloadKey, string>>) {
+  $(id).innerHTML = (Object.entries(fields) as [WorkloadKey, string][]).map(([key, label]) => {
+    const { min, max, step } = workload[key]
+    return `<label>${label}<input id="${key}" name="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${readWorkload(key, params.get(key))}"></label>`
+  }).join('')
+}
+
+addInputs('gpu-inputs', gpuFields)
+addInputs('llm-inputs', llmFields)
+
+const value = (key: WorkloadKey) => readWorkload(key, $<HTMLInputElement>(key).value)
+function syncUrl(hash = location.hash) {
+  const url = new URL(location.href)
+  url.hash = hash
+  url.searchParams.set('gpu', gpuModel.value)
+  url.searchParams.set('offer', gpuOffer.value)
+  for (const key of allFields) url.searchParams.set(key, String(value(key)))
+  return url
+}
+
+function renderGpu() {
+  const selected = gpuRates.find(rate => rate.id === gpuOffer.value)
+  if (!selected) return
+  const count = value('count')
+  const hours = value('hours')
+  const days = value('days')
+  const { billed, total } = gpuQuote(selected, count, hours, days)
+  $('gpu-total').innerHTML = `<span>Estimated compute cost</span><strong>${selected.approx ? '≈ ' : ''}${money(total)}</strong>
+    <small>${number(billed)} billed GPU${billed === 1 ? '' : 's'} × ${number(hours * days)} hr × ${rateMoney(selected.usd)}/hr${billed > count ? ' · whole instances' : ''}</small>`
+  const alternatives = gpuAlternatives(gpuRates, selected, count, hours, days).slice(0, 3)
+  $('gpu-alts').innerHTML = `<h4>Lowest-cost ${html(selected.gpu)} alternatives</h4>` + (alternatives.length
+    ? `<ol>${alternatives.map(({ rate, billed, total }) => `<li><span>${html(rate.provider)}<small>${html(rate.offer)} · ${billed} billed</small></span><b>${rate.approx ? '≈ ' : ''}${money(total)}</b></li>`).join('')}</ol>`
+    : '<p class="caption">No other offers in this GPU family.</p>')
+}
+
+function renderLlm() {
+  const quotes = llmQuotes(llmRates, value('requests'), value('input'), value('output'))
+  $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + (quotes.length
+    ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
+    : '<p class="caption">No listed base rates for this workload.</p>')
+    + (quotes.length < llmRates.length ? '<p class="caption">Some rates were excluded due to their listed input limits.</p>' : '')
+}
+
+gpuModel.addEventListener('change', () => fillOffers())
+for (const [form, render] of [['gpu-form', renderGpu], ['llm-form', renderLlm]] as const) {
+  $(form).addEventListener('submit', event => event.preventDefault())
+  const update = (event: Event) => {
+    if (event.type === 'input' && !(event.target instanceof HTMLInputElement)) return
+    render()
+  }
+  $(form).addEventListener('input', update)
+  $(form).addEventListener('change', event => {
+    if (event.target instanceof HTMLInputElement) {
+      const key = event.target.name as WorkloadKey
+      event.target.value = String(value(key))
+    }
+    update(event)
+    history.replaceState(null, '', syncUrl())
+  })
+}
+renderGpu()
+renderLlm()
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+  const label = button.textContent
+  button.addEventListener('click', async () => {
+    const url = syncUrl(button.dataset.share === 'gpu' ? '#gpu-calc-title' : '#llm-calc-title')
+    history.replaceState(null, '', url)
+    try {
+      await navigator.clipboard.writeText(url.href)
+      button.textContent = 'Link copied'
+      $('announce').textContent = 'Estimate link copied.'
+    } catch {
+      button.textContent = 'Copy from address bar'
+      $('announce').textContent = 'Estimate link is in the address bar.'
+    }
+    window.setTimeout(() => { button.textContent = label }, 2600)
+  })
+}
