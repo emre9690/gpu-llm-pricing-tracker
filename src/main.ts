@@ -10,6 +10,38 @@ const llmRates: LlmRate[] = llmData
 type WorkloadKey = keyof typeof workload
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const params = new URLSearchParams(location.search)
+const compactLayout = matchMedia('(max-width: 980px)')
+const estimators = [...document.querySelectorAll<HTMLDetailsElement>('.calculator')]
+function syncEstimatorLayout() {
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  for (const estimator of estimators) {
+    estimator.open = !compactLayout.matches
+    const workbench = estimator.parentElement!
+    // Keep keyboard and reading order aligned with the responsive layout.
+    if (compactLayout.matches) workbench.prepend(estimator)
+    else workbench.append(estimator)
+  }
+  openSharedEstimate()
+  const focusedEstimator = focused?.closest<HTMLDetailsElement>('.calculator')
+  if (focusedEstimator) {
+    const summary = focusedEstimator.querySelector('summary')!
+    // Moving a node clears focus. Keep the control, or its summary if collapsed.
+    const target = focusedEstimator.open || summary.contains(focused) ? focused! : summary
+    target.focus({ preventScroll: true })
+    const bounds = target.getBoundingClientRect()
+    if (bounds.top < 0 || bounds.bottom > innerHeight) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+}
+compactLayout.addEventListener('change', syncEstimatorLayout)
+function openSharedEstimate() {
+  const target = document.getElementById(location.hash.slice(1))
+  const estimator = target?.closest<HTMLDetailsElement>('.calculator')
+  if (estimator) estimator.open = true
+}
+syncEstimatorLayout()
+window.addEventListener('hashchange', openSharedEstimate)
 const models = [...new Set(gpuRates.map(rate => rate.gpu))].sort()
 const providers = [...new Set(gpuRates.map(rate => rate.provider))].sort()
 
@@ -64,7 +96,7 @@ function sortable<T extends object>(
       const y = b[key]
       return direction * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
     })
-    $(`${name}-rows`).innerHTML = render(items) || `<tr><td colspan="${name === 'gpu' ? 4 : 5}">No offers match these filters.</td></tr>`
+    $(`${name}-rows`).innerHTML = render(items) || `<tr><td class="empty-state" colspan="${name === 'gpu' ? 4 : 5}"><strong>No ${name === 'gpu' ? 'offers' : 'models'} match these filters.</strong>${name === 'gpu' ? 'Try another GPU, provider, or price range.' : 'Try another model name or provider.'} Use Clear filters to see all rates.</td></tr>`
     update?.(items.length)
   }
   for (const button of buttons) {
@@ -99,7 +131,33 @@ clearGpuFilters.addEventListener('click', () => {
   updateGpuFilters()
   gpuFilter.focus()
 })
-sortable('llm', 'input', () => [...llmRates], llmRows)
+const llmSearch = $<HTMLInputElement>('llm-search')
+const llmProvider = $<HTMLSelectElement>('llm-provider')
+const clearLlmFilters = $<HTMLButtonElement>('llm-clear')
+llmProvider.insertAdjacentHTML('beforeend', options([...new Set(llmRates.map(rate => rate.provider))].sort()))
+llmSearch.value = params.get('llm-query') ?? ''
+const sharedProvider = params.get('llm-provider')
+if (sharedProvider && [...llmProvider.options].some(option => option.value === sharedProvider)) llmProvider.value = sharedProvider
+else if (sharedProvider !== null) updateUrlParams([['llm-provider', '']])
+const renderLlmTable = sortable('llm', 'input', () => llmRates.filter(rate =>
+  (!llmProvider.value || rate.provider === llmProvider.value)
+  && `${rate.model} ${rate.provider}`.toLowerCase().includes(llmSearch.value.trim().toLowerCase())), llmRows,
+  count => {
+    $('llm-count').textContent = `${count} of ${llmRates.length} rates · uncached input`
+    clearLlmFilters.hidden = !llmSearch.value && !llmProvider.value
+  })
+function updateLlmFilters() {
+  updateUrlParams([['llm-query', llmSearch.value], ['llm-provider', llmProvider.value]])
+  renderLlmTable()
+}
+llmSearch.addEventListener('input', updateLlmFilters)
+llmProvider.addEventListener('change', updateLlmFilters)
+clearLlmFilters.addEventListener('click', () => {
+  llmSearch.value = ''
+  llmProvider.value = ''
+  updateLlmFilters()
+  llmSearch.focus()
+})
 
 for (const hint of document.querySelectorAll<HTMLElement>('.scroll-hint')) {
   const region = hint.nextElementSibling as HTMLElement
@@ -200,8 +258,9 @@ function renderGpu() {
   $('gpu-total').innerHTML = `<span>Estimated compute cost</span><strong>${selected.approx ? '≈ ' : ''}${money(total)}</strong>
     <small>${number(billed)} billed GPU${billed === 1 ? '' : 's'} × ${number(hours * days)} hr × ${rateMoney(selected.usd)}/hr${billed > count ? ' · whole instances' : ''}</small>`
   const alternatives = gpuAlternatives(gpuRates, selected, count, hours, days).slice(0, 3)
-  $('gpu-alts').innerHTML = `<h4>Lowest-cost ${html(selected.gpu)} alternatives</h4>` + (alternatives.length
-    ? `<ol>${alternatives.map(({ rate, billed, total }) => `<li><span>${html(rate.provider)}<small>${html(rate.offer)} · ${billed} billed</small></span><b>${rate.approx ? '≈ ' : ''}${money(total)}</b></li>`).join('')}</ol>`
+  const alternativesOpen = $('gpu-alts').querySelector('details')?.open
+  $('gpu-alts').innerHTML = (alternatives.length
+    ? `<details class="rate-comparison"${alternativesOpen ? ' open' : ''}><summary>Lowest-cost ${html(selected.gpu)} alternatives</summary><ol>${alternatives.map(({ rate, billed, total: alternativeTotal }) => `<li${alternativeTotal < total && alternativeTotal === alternatives[0].total ? ' class="best-quote"' : ''}><span>${html(rate.provider)}<small>${html(rate.offer)} · <span class="measurement">${billed}</span> billed</small></span><b>${rate.approx ? '≈ ' : ''}${money(alternativeTotal)}</b></li>`).join('')}</ol></details>`
     : '<p class="caption">No other offers in this GPU family.</p>')
 }
 
@@ -221,7 +280,7 @@ function renderLlm() {
   const zeroNote = requests === 0 || (!input && !output)
     ? `<p class="caption">All estimates are $0. Ranked by ${input || output ? 'this token mix' : 'equal input and output tokens'} at list rates.</p>` : ''
   $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + zeroNote + (quotes.length
-    ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
+    ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li${total > 0 && total === quotes[0].total ? ' class="best-quote"' : ''}><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
     : '<p class="caption">No listed base rates for this workload.</p>')
     + (excluded.length ? `<details class="caption"><summary>${excluded.length} rates excluded by token limits</summary><ul>${excluded.join('')}</ul></details>` : '')
 }
