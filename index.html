@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f34">
+  <meta name="theme-color" content="#F8FAFC">
   <meta name="description" content="Compare on-demand GPU cloud rental prices and LLM API token rates, then estimate your GPU or model spend with a shareable cost calculator.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Compute Ledger">
@@ -14,43 +14,35 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
   <title>GPU Cloud &amp; LLM API Pricing Tracker — Compute Ledger</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="shell bar">
-      <a class="brand" href="/"><img src="/icon.svg" alt="" width="30" height="30">Compute <b>Ledger</b></a>
-      <nav aria-label="Main navigation"><a href="#gpu">GPU cloud</a><a href="#llm">LLM APIs</a></nav>
-      <span class="snapshot"><span class="dot"></span> Pricing snapshot</span>
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">Compute Ledger</a>
+      <nav aria-label="Main navigation"><a href="#gpu">GPU cloud <span><!-- gpu-count --></span></a><a href="#llm">LLM APIs <span><!-- llm-count --></span></a><a href="#method-title">Methodology</a></nav>
+      <span class="masthead-note">Independent compute price reference</span>
     </div>
   </header>
   <main id="main" class="shell">
-    <section class="hero">
+    <section class="intro" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow"><span></span> AI Infrastructure · Price Index</p>
-        <h1>Compare GPU cloud and LLM API prices</h1>
-        <p class="lede">Know your compute costs. Plug in your workload to estimate what you’ll spend before you commit.</p>
-        <p class="asof">Last updated <!-- snapshot-date --> <span>·</span> All prices in USD</p>
+        <h1 id="page-title">GPU cloud &amp; LLM API prices</h1>
+        <p>Compare public rates. Estimate your workload. Check the source.</p>
       </div>
-      <div class="hero-stats">
-        <div><strong><!-- gpu-count --></strong><span>GPU offers</span></div><div><strong><!-- llm-count --></strong><span>API rates</span></div>
-      </div>
+      <p class="asof">Updated <!-- snapshot-date --> · USD<span>Maintained snapshot, not a live feed</span></p>
     </section>
 
     <section id="gpu" class="market" aria-labelledby="gpu-title">
       <header class="section-head">
-        <p class="eyebrow">01 <span></span> Hardware</p>
-        <h2 id="gpu-title">GPU cloud pricing</h2>
-        <p>Compare on-demand rates in USD per GPU-hour. Instances, regions, and availability vary.</p>
-        <a class="calc-jump" href="#gpu-calc-title">Jump to cost calculator ↓</a>
+        <h2 id="gpu-title">GPU cloud</h2>
+        <p>On-demand · USD / GPU-hour</p>
       </header>
       <div class="workbench">
         <div class="catalog">
-          <aside class="sponsored" aria-label="Sponsored GPU feature">
-            <div><span class="badge">Sponsored</span><strong>Featured GPU provider</strong></div>
-            <!-- gpu-sponsorship-contact -->
-          </aside>
           <div class="panel">
             <div class="filters">
               <label>GPU model<select id="gpu-filter"><option value="">All GPUs</option></select></label>
@@ -60,16 +52,19 @@
             <p id="gpu-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns, including pricing sources ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="GPU rates table">
               <table data-table="gpu">
+                <caption class="sr-only">GPU cloud list prices, normalized per GPU-hour. Select a column heading to sort.</caption>
                 <thead><tr><th scope="col"><button data-sort="gpu">GPU</button></th><th scope="col"><button data-sort="provider">Provider / instance</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="usd">$/GPU-hr</button></th><th scope="col">Source</th></tr></thead>
                 <tbody id="gpu-rows"><!-- gpu-rows --></tbody>
               </table>
             </div>
             <div class="table-foot"><span id="gpu-count" aria-live="polite"></span><button type="button" id="gpu-clear" hidden>Clear filters</button></div>
           </div>
+          <p class="data-note">Green price: lowest shown in a GPU family. Instances, regions, and availability vary.</p>
+          <aside class="sponsored" aria-label="Sponsored GPU feature"><span><strong>Sponsored placement</strong> · GPU provider</span><!-- gpu-sponsorship-contact --></aside>
         </div>
-        <aside class="calculator panel" aria-labelledby="gpu-calc-title">
-          <p class="eyebrow calc-label">Cost calculator</p>
-          <h3 id="gpu-calc-title" tabindex="-1">Plan a GPU workload</h3>
+        <details id="gpu-estimator" class="calculator panel" open>
+          <summary><h3 id="gpu-calc-title" tabindex="-1">GPU workload estimator</h3><span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <div class="calculator-body">
           <form id="gpu-form">
             <label>GPU model<select id="gpu-model" name="gpu"></select></label>
             <label>Provider / instance<select id="gpu-offer" name="offer"></select></label>
@@ -78,41 +73,47 @@
           <div id="gpu-total" class="total" aria-live="polite"></div>
           <div id="gpu-alts" class="alternatives"></div>
           <button type="button" class="share" data-share="gpu">Copy GPU estimate link</button>
-        </aside>
+          <p class="caption">Compute only. Excludes storage, transfer, plan fees, and taxes.</p>
+          </div>
+        </details>
       </div>
     </section>
 
     <section id="llm" class="market" aria-labelledby="llm-title">
       <header class="section-head">
-        <p class="eyebrow">02 <span></span> Inference</p>
-        <h2 id="llm-title">LLM API pricing</h2>
-        <p>Standard text inference in USD per 1 million tokens, with uncached input.</p>
-        <a class="calc-jump" href="#llm-calc-title">Jump to cost calculator ↓</a>
+        <h2 id="llm-title">LLM APIs</h2>
+        <p>Standard text · USD / 1M tokens</p>
       </header>
       <div class="workbench">
         <div class="catalog">
-          <aside class="sponsored" aria-label="Sponsored LLM API feature">
-            <div><span class="badge">Sponsored</span><strong>Featured API provider</strong></div>
-            <!-- llm-sponsorship-contact -->
-          </aside>
           <div class="panel">
+            <div class="filters api-filters">
+              <label>Search models<input id="llm-search" type="search" placeholder="Model or provider" autocomplete="off"></label>
+              <label>Provider<select id="llm-provider"><option value="">All providers</option></select></label>
+            </div>
             <p id="llm-scroll-hint" class="scroll-hint" hidden>Scroll sideways to see all columns, including pricing sources ↔</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="LLM rates table">
               <table data-table="llm">
+                <caption class="sr-only">Standard uncached API input and output prices per million tokens. Select a column heading to sort.</caption>
                 <thead><tr><th scope="col"><button data-sort="model">Model</button></th><th scope="col"><button data-sort="provider">Provider</button></th><th scope="col" class="numeric" aria-sort="ascending"><button data-sort="input">Input $/M</button></th><th scope="col" class="numeric"><button data-sort="output">Output $/M</button></th><th scope="col">Source</th></tr></thead>
                 <tbody id="llm-rows"><!-- llm-rows --></tbody>
               </table>
             </div>
+            <div class="table-foot"><span id="llm-count" aria-live="polite"></span><button type="button" id="llm-clear" hidden>Clear filters</button></div>
           </div>
+          <p class="data-note">Uncached input and standard output. Model quality and capabilities are not equivalent.</p>
+          <aside class="sponsored" aria-label="Sponsored LLM API feature"><span><strong>Sponsored placement</strong> · API provider</span><!-- llm-sponsorship-contact --></aside>
         </div>
-        <aside class="calculator panel" aria-labelledby="llm-calc-title">
-          <p class="eyebrow calc-label">Cost calculator</p>
-          <h3 id="llm-calc-title" tabindex="-1">Plan an API workload</h3>
+        <details id="llm-estimator" class="calculator panel" open>
+          <summary><h3 id="llm-calc-title" tabindex="-1">API workload estimator</h3><span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <div class="calculator-body">
           <form id="llm-form"><div class="inputs" id="llm-inputs"></div></form>
           <p class="caption">30-day month · ranking by token cost only</p>
           <div id="llm-total" class="alternatives"></div>
           <button type="button" class="share" data-share="llm">Copy API estimate link</button>
-        </aside>
+          <p class="caption">Token cost only. No caching, batch discounts, tools, or long-context surcharges.</p>
+          </div>
+        </details>
       </div>
     </section>
 
