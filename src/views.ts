@@ -10,10 +10,10 @@ export function html(value: string) {
 
 export function sponsorshipContact(email: string | undefined, subject: string) {
   const mailbox = email?.trim()
-  if (!mailbox || !/^[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(mailbox) || /(?:@|\.)example\.(?:com|net|org)$/i.test(mailbox)) {
+  if (!mailbox || !/^[\w.'+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(mailbox) || /(?:@|\.)example\.(?:com|net|org)$/i.test(mailbox)) {
     return '<span class="slot-note">Not accepting sponsorship inquiries yet</span>'
   }
-  const recipient = encodeURIComponent(mailbox).replace('%40', '@')
+  const recipient = encodeURIComponent(mailbox).replaceAll("'", '%27').replace('%40', '@')
   return `<a href="mailto:${recipient}?subject=${encodeURIComponent(subject)}" rel="sponsored noopener">Advertise here (email)</a>`
 }
 

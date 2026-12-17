@@ -59,6 +59,11 @@ test('sponsorship inquiries use the configured mailbox and placement-specific su
   }
 })
 
+test('sponsorship inquiry links percent-encode apostrophes in the mailbox', () => {
+  const link = sponsorshipContact("o'brien@compute-ledger.test", 'GPU featured listing')
+  assert.match(link, /href="mailto:o%27brien@compute-ledger\.test\?subject=GPU%20featured%20listing"/)
+})
+
 test('sponsorship inquiries do not render a link without a usable address', () => {
   for (const email of [undefined, ' ', 'advertise@example.com', 'ads@vendor.test?bcc=other@vendor.test']) {
     assert.equal(sponsorshipContact(email, 'GPU featured listing'), '<span class="slot-note">Not accepting sponsorship inquiries yet</span>')
