@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url)).replace(new RegExp(`${sep}$`), '')
+const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)))
 const address = new URL(process.env.SITE_URL || 'http://localhost')
 const port = Number(process.env.PORT || 4100)
 const files = {
