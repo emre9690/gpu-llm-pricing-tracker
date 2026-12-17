@@ -14,7 +14,7 @@ npm run build               # TypeScript check and static build in dist/
 PORT=4100 npm start         # production static server, binds 0.0.0.0
 ```
 
-For public deployments, set `SITE_URL` to the HTTPS site origin so the server emits a stable canonical URL, sitemap and robots link. Without it, the sitemap and robots use the incoming host. No database, keys, or service worker are needed.
+For public deployments, set `SITE_URL` to the same public HTTPS origin at build and at startup. The build emits canonical and Open Graph URLs, `robots.txt` and `sitemap.xml`; the server uses the configured origin for those URLs even if built without it. Keep private previews gated, and verify anonymous GETs, the canonical, sitemap, and social card from the public hostname before submitting to Search Console. The Node server negotiates Brotli/gzip and validates snapshot freshness with ETags; preserve these headers or apply equivalent compression and caching at the public edge. `BUILD_DIR` can override `dist/` when running an alternate build without replacing one already being served. No database, keys, or service worker are needed.
 
 ## Update pricing data
 
