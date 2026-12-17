@@ -32,9 +32,9 @@ test('API estimates combine input and output over 30 days, ranking applicable ba
 })
 
 test('Groq estimates exclude workloads over the combined context window', () => {
-  const atLimit = llmQuotes(llm, 1000, 120000, 8000).filter(quote => quote.rate.provider === 'Groq')
-  assert.equal(atLimit.length, 3)
-  const overLimit = llmQuotes(llm, 1000, 120000, 8001).map(quote => quote.rate.provider)
+  const atLimit = llmQuotes(llm, 1000, 120000, 11072).filter(quote => quote.rate.provider === 'Groq')
+  assert.equal(atLimit.length, 2)
+  const overLimit = llmQuotes(llm, 1000, 120000, 11073).map(quote => quote.rate.provider)
   assert.ok(!overLimit.includes('Groq'))
   assert.ok(overLimit.includes('OpenAI'))
 })
