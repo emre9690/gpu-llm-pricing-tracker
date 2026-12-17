@@ -13,6 +13,7 @@ const params = new URLSearchParams(location.search)
 const compactLayout = matchMedia('(max-width: 980px)')
 const estimators = [...document.querySelectorAll<HTMLDetailsElement>('.calculator')]
 function syncEstimatorLayout() {
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null
   for (const estimator of estimators) {
     estimator.open = !compactLayout.matches
     const workbench = estimator.parentElement!
@@ -21,6 +22,13 @@ function syncEstimatorLayout() {
     else workbench.append(estimator)
   }
   openSharedEstimate()
+  const focusedEstimator = focused?.closest<HTMLDetailsElement>('.calculator')
+  if (focusedEstimator) {
+    const summary = focusedEstimator.querySelector('summary')!
+    // Moving a node clears focus. Keep the control, or its summary if collapsed.
+    const target = focusedEstimator.open || summary.contains(focused) ? focused! : summary
+    target.focus({ preventScroll: true })
+  }
 }
 compactLayout.addEventListener('change', syncEstimatorLayout)
 function openSharedEstimate() {
