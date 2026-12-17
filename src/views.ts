@@ -1,3 +1,4 @@
+import { gpuQuote } from './pricing.ts'
 import type { GpuRate, LlmRate } from './pricing.ts'
 
 export const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format
@@ -15,7 +16,8 @@ function source(rate: GpuRate | LlmRate) {
 export function gpuRows(rates: GpuRate[]) {
   return rates.map(rate => `<tr>
     <th scope="row">${html(rate.gpu)}<small>${rate.vram} GB</small></th>
-    <td>${html(rate.provider)}<small>${html(rate.offer)}</small></td>
+    <td>${html(rate.provider)}<small>${html(rate.offer)}</small>${rate.bundle > 1
+      ? `<small>${rate.bundle} GPUs min · ${rate.approx ? '≈ ' : ''}${rateMoney(gpuQuote(rate, 1, 1, 1).total)}/instance-hr</small>` : ''}</td>
     <td class="numeric rate">${rate.approx ? '<span aria-label="Approximately">≈ </span>' : ''}${rateMoney(rate.usd)}</td>
     <td>${source(rate)}</td>
   </tr>`).join('')

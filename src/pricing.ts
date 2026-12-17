@@ -20,6 +20,7 @@ export interface LlmRate {
   note: string
   max_base_input?: number
   context_window?: number
+  max_output?: number
   last_updated: string
   source_url: string
 }
@@ -51,10 +52,17 @@ export function gpuAlternatives(rates: GpuRate[], selected: GpuRate, count: numb
     .sort((a, b) => a.total - b.total)
 }
 
+export function llmLimit(rate: LlmRate, input: number, output: number) {
+  if (rate.max_base_input != null && input > rate.max_base_input)
+    return { label: 'base-price input threshold', tokens: rate.max_base_input }
+  if (rate.max_output != null && output > rate.max_output)
+    return { label: 'maximum output', tokens: rate.max_output }
+  if (rate.context_window != null && input + output > rate.context_window)
+    return { label: 'combined context window', tokens: rate.context_window }
+}
+
 export function llmQuotes(rates: LlmRate[], requests: number, input: number, output: number) {
-  return rates.filter(rate =>
-    (rate.max_base_input == null || input <= rate.max_base_input)
-    && (rate.context_window == null || input + output <= rate.context_window))
+  return rates.filter(rate => !llmLimit(rate, input, output))
     .map(rate => ({ rate, total: requests * 30 * (input * rate.input + output * rate.output) / 1e6 }))
     .sort((a, b) => a.total - b.total)
 }

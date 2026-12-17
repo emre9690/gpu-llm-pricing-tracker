@@ -1,6 +1,6 @@
 import gpuData from '../data/gpu.json'
 import llmData from '../data/llm.json'
-import { gpuAlternatives, gpuQuote, llmQuotes, readWorkload, workload } from './pricing.ts'
+import { gpuAlternatives, gpuQuote, llmLimit, llmQuotes, readWorkload, workload } from './pricing.ts'
 import type { GpuRate, LlmRate } from './pricing.ts'
 import { gpuRows, html, llmRows, money, number, rateMoney } from './views.ts'
 import './style.css'
@@ -22,6 +22,20 @@ const providerFilter = $<HTMLSelectElement>('gpu-provider')
 const priceFilter = $<HTMLSelectElement>('gpu-price')
 gpuFilter.insertAdjacentHTML('beforeend', options(models))
 providerFilter.insertAdjacentHTML('beforeend', options(providers))
+const gpuFilters = [['gpu-filter', gpuFilter], ['gpu-provider', providerFilter], ['gpu-price', priceFilter]] as const
+for (const [param, filter] of gpuFilters) {
+  const selected = params.get(param)
+  if (selected && [...filter.options].some(option => option.value === selected)) filter.value = selected
+}
+
+function updateUrlParams(values: [string, string][]) {
+  const url = new URL(location.href)
+  for (const [param, value] of values) {
+    if (value) url.searchParams.set(param, value)
+    else url.searchParams.delete(param)
+  }
+  history.replaceState(null, '', url)
+}
 
 function sortable<T extends object>(
   name: 'gpu' | 'llm', initial: keyof T, rows: () => T[], render: (items: T[]) => string,
@@ -30,13 +44,25 @@ function sortable<T extends object>(
   let key = initial
   let direction = 1
   const buttons = [...document.querySelectorAll<HTMLButtonElement>(`[data-table="${name}"] [data-sort]`)]
+  const sortParam = `${name}-sort`
+  const sharedSort = params.get(sortParam)
+  const sharedKey = sharedSort?.replace(/^-/, '')
+  if (buttons.some(button => button.dataset.sort === sharedKey)) {
+    key = sharedKey as keyof T
+    direction = sharedSort?.startsWith('-') ? -1 : 1
+  }
   const redraw = () => {
+    for (const button of buttons) {
+      const header = button.closest('th')
+      if (button.dataset.sort === key) header?.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending')
+      else header?.removeAttribute('aria-sort')
+    }
     const items = rows().sort((a, b) => {
       const x = a[key]
       const y = b[key]
       return direction * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
     })
-    $(`${name}-rows`).innerHTML = render(items) || '<tr><td colspan="4">No offers match these filters.</td></tr>'
+    $(`${name}-rows`).innerHTML = render(items) || `<tr><td colspan="${name === 'gpu' ? 4 : 5}">No offers match these filters.</td></tr>`
     update?.(items.length)
   }
   for (const button of buttons) {
@@ -44,21 +70,33 @@ function sortable<T extends object>(
       const selected = button.dataset.sort as keyof T
       direction = selected === key ? -direction : 1
       key = selected
-      for (const other of buttons) other.closest('th')?.removeAttribute('aria-sort')
-      button.closest('th')?.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending')
+      updateUrlParams([[sortParam, key === initial && direction === 1 ? '' : `${direction === -1 ? '-' : ''}${String(key)}`]])
       redraw()
     })
   }
+  redraw()
   return redraw
 }
 
+const clearGpuFilters = $<HTMLButtonElement>('gpu-clear')
 const renderGpuTable = sortable('gpu', 'usd', () => gpuRates.filter(rate =>
   (!gpuFilter.value || gpuFilter.value === rate.gpu)
   && (!providerFilter.value || providerFilter.value === rate.provider)
   && (!priceFilter.value || rate.usd < Number(priceFilter.value))), gpuRows,
-  count => { $('gpu-count').textContent = `${count} of ${gpuRates.length} offers · ≈ approximate` })
-for (const filter of [gpuFilter, providerFilter, priceFilter]) filter.addEventListener('change', renderGpuTable)
-renderGpuTable()
+  count => {
+    $('gpu-count').textContent = `${count} of ${gpuRates.length} offers · ≈ approximate`
+    clearGpuFilters.hidden = !gpuFilters.some(([, filter]) => filter.value)
+  })
+function updateGpuFilters() {
+  updateUrlParams(gpuFilters.map(([param, filter]) => [param, filter.value]))
+  renderGpuTable()
+}
+for (const [, filter] of gpuFilters) filter.addEventListener('change', updateGpuFilters)
+clearGpuFilters.addEventListener('click', () => {
+  for (const [, filter] of gpuFilters) filter.value = ''
+  updateGpuFilters()
+  gpuFilter.focus()
+})
 sortable('llm', 'input', () => [...llmRates], llmRows)
 
 const gpuModel = $<HTMLSelectElement>('gpu-model')
@@ -118,11 +156,17 @@ function renderGpu() {
 }
 
 function renderLlm() {
-  const quotes = llmQuotes(llmRates, value('requests'), value('input'), value('output'))
+  const input = value('input')
+  const output = value('output')
+  const quotes = llmQuotes(llmRates, value('requests'), input, output)
+  const excluded = llmRates.flatMap(rate => {
+    const limit = llmLimit(rate, input, output)
+    return limit ? [`<li>${html(rate.model)} (${html(rate.provider)}): exceeds ${number(limit.tokens)}-token ${limit.label}.</li>`] : []
+  })
   $('llm-total').innerHTML = `<h4>Estimated monthly costs</h4>` + (quotes.length
     ? `<ol class="llm-quotes" tabindex="0" aria-label="Estimated monthly costs by model, cheapest first">${quotes.map(({ rate, total }) => `<li><span>${html(rate.model)}<small>${html(rate.provider)}</small></span><b>${total > 0 && total < 0.01 ? '&lt; $0.01' : money(total)}</b></li>`).join('')}</ol>`
     : '<p class="caption">No listed base rates for this workload.</p>')
-    + (quotes.length < llmRates.length ? '<p class="caption">Some rates were excluded due to their listed input or context limits.</p>' : '')
+    + (excluded.length ? `<details class="caption"><summary>${excluded.length} rates excluded by token limits</summary><ul>${excluded.join('')}</ul></details>` : '')
 }
 
 gpuModel.addEventListener('change', () => fillOffers())
