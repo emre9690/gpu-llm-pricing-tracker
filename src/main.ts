@@ -62,8 +62,14 @@ renderGpuTable()
 sortable('llm', 'input', () => [...llmRates], llmRows)
 
 for (const hint of document.querySelectorAll<HTMLElement>('.scroll-hint')) {
-  const region = hint.nextElementSibling!
+  const region = hint.nextElementSibling as HTMLElement
   const table = region.querySelector('table')!
+  const pinnedHeader = table.querySelector('thead th')!
+  region.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof HTMLElement) || pinnedHeader.contains(target) || !target.matches(':focus-visible')) return
+    const overlap = pinnedHeader.getBoundingClientRect().right - target.getBoundingClientRect().left
+    if (overlap > 0) region.scrollLeft -= overlap + 5
+  })
   const observer = new ResizeObserver(() => {
     hint.hidden = region.scrollWidth <= region.clientWidth
     if (hint.hidden) region.removeAttribute('aria-describedby')
